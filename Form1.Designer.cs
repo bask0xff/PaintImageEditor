@@ -29,17 +29,12 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             this.groupBox1 = new System.Windows.Forms.GroupBox();
-            this.cbEnabled = new System.Windows.Forms.CheckBox();
-            this.cbVisible = new System.Windows.Forms.CheckBox();
             this.label4 = new System.Windows.Forms.Label();
             this.valueWidth = new System.Windows.Forms.NumericUpDown();
             this.label5 = new System.Windows.Forms.Label();
             this.valueHeight = new System.Windows.Forms.NumericUpDown();
             this.pictureBoxPreview = new System.Windows.Forms.PictureBox();
-            this.formulaBox = new System.Windows.Forms.TextBox();
-            this.label3 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.valueY = new System.Windows.Forms.NumericUpDown();
             this.label1 = new System.Windows.Forms.Label();
@@ -62,7 +57,6 @@
             this.openFileDialog1 = new System.Windows.Forms.OpenFileDialog();
             this.saveFileDialog1 = new System.Windows.Forms.SaveFileDialog();
             this.imageList1 = new System.Windows.Forms.ImageList(this.components);
-            this.logBox = new System.Windows.Forms.TextBox();
             this.groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.valueWidth)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.valueHeight)).BeginInit();
@@ -76,16 +70,11 @@
             // 
             // groupBox1
             // 
-            this.groupBox1.Controls.Add(this.logBox);
-            this.groupBox1.Controls.Add(this.cbEnabled);
-            this.groupBox1.Controls.Add(this.cbVisible);
             this.groupBox1.Controls.Add(this.label4);
             this.groupBox1.Controls.Add(this.valueWidth);
             this.groupBox1.Controls.Add(this.label5);
             this.groupBox1.Controls.Add(this.valueHeight);
             this.groupBox1.Controls.Add(this.pictureBoxPreview);
-            this.groupBox1.Controls.Add(this.formulaBox);
-            this.groupBox1.Controls.Add(this.label3);
             this.groupBox1.Controls.Add(this.label2);
             this.groupBox1.Controls.Add(this.valueY);
             this.groupBox1.Controls.Add(this.label1);
@@ -97,28 +86,6 @@
             this.groupBox1.TabIndex = 6;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Свойства";
-            // 
-            // cbEnabled
-            // 
-            this.cbEnabled.AutoSize = true;
-            this.cbEnabled.Location = new System.Drawing.Point(20, 209);
-            this.cbEnabled.Name = "cbEnabled";
-            this.cbEnabled.Size = new System.Drawing.Size(92, 17);
-            this.cbEnabled.TabIndex = 12;
-            this.cbEnabled.Text = "Доступность";
-            this.cbEnabled.UseVisualStyleBackColor = true;
-            this.cbEnabled.Click += new System.EventHandler(this.cbEnabled_Click_1);
-            // 
-            // cbVisible
-            // 
-            this.cbVisible.AutoSize = true;
-            this.cbVisible.Location = new System.Drawing.Point(20, 186);
-            this.cbVisible.Name = "cbVisible";
-            this.cbVisible.Size = new System.Drawing.Size(82, 17);
-            this.cbVisible.TabIndex = 11;
-            this.cbVisible.Text = "Видимость";
-            this.cbVisible.UseVisualStyleBackColor = true;
-            this.cbVisible.Click += new System.EventHandler(this.cbVisible_Click);
             // 
             // label4
             // 
@@ -184,23 +151,6 @@
             this.pictureBoxPreview.TabIndex = 6;
             this.pictureBoxPreview.TabStop = false;
             this.pictureBoxPreview.Click += new System.EventHandler(this.pictureBoxPreview_Click);
-            // 
-            // formulaBox
-            // 
-            this.formulaBox.Location = new System.Drawing.Point(6, 160);
-            this.formulaBox.Name = "formulaBox";
-            this.formulaBox.Size = new System.Drawing.Size(148, 20);
-            this.formulaBox.TabIndex = 5;
-            this.formulaBox.TextChanged += new System.EventHandler(this.formulaBox_TextChanged);
-            // 
-            // label3
-            // 
-            this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(10, 144);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(55, 13);
-            this.label3.TabIndex = 4;
-            this.label3.Text = "Формула";
             // 
             // label2
             // 
@@ -311,7 +261,7 @@
             // toolStripLabel4
             // 
             this.toolStripLabel4.Name = "toolStripLabel4";
-            this.toolStripLabel4.Size = new System.Drawing.Size(25, 22);
+            this.toolStripLabel4.Size = new System.Drawing.Size(26, 22);
             this.toolStripLabel4.Text = "exit";
             this.toolStripLabel4.Click += new System.EventHandler(this.toolStripLabel4_Click);
             // 
@@ -338,6 +288,7 @@
             // listViewProjectComponents
             // 
             this.listViewProjectComponents.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.listViewProjectComponents.HideSelection = false;
             this.listViewProjectComponents.Location = new System.Drawing.Point(0, 199);
             this.listViewProjectComponents.Name = "listViewProjectComponents";
             this.listViewProjectComponents.Size = new System.Drawing.Size(217, 234);
@@ -348,6 +299,7 @@
             // listViewBaseComponents
             // 
             this.listViewBaseComponents.Dock = System.Windows.Forms.DockStyle.Top;
+            this.listViewBaseComponents.HideSelection = false;
             this.listViewBaseComponents.Location = new System.Drawing.Point(0, 0);
             this.listViewBaseComponents.MultiSelect = false;
             this.listViewBaseComponents.Name = "listViewBaseComponents";
@@ -387,20 +339,9 @@
             // 
             // imageList1
             // 
-            /*this.imageList1.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("imageList1.ImageStream")));
+            this.imageList1.ColorDepth = System.Windows.Forms.ColorDepth.Depth8Bit;
+            this.imageList1.ImageSize = new System.Drawing.Size(16, 16);
             this.imageList1.TransparentColor = System.Drawing.Color.Transparent;
-            this.imageList1.Images.SetKeyName(0, "a.png");
-            this.imageList1.Images.SetKeyName(1, "b.png");
-            this.imageList1.Images.SetKeyName(2, "c.png");
-            */// 
-            // logBox
-            // 
-            this.logBox.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.logBox.Location = new System.Drawing.Point(3, 400);
-            this.logBox.Multiline = true;
-            this.logBox.Name = "logBox";
-            this.logBox.Size = new System.Drawing.Size(158, 55);
-            this.logBox.TabIndex = 13;
             // 
             // Form1
             // 
@@ -443,8 +384,6 @@
         private System.Windows.Forms.NumericUpDown valueY;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.NumericUpDown valueX;
-        private System.Windows.Forms.TextBox formulaBox;
-        private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.ListView listViewProjectComponents;
         private System.Windows.Forms.ListView listViewBaseComponents;
@@ -460,9 +399,6 @@
         private System.Windows.Forms.NumericUpDown valueWidth;
         private System.Windows.Forms.Label label5;
         private System.Windows.Forms.NumericUpDown valueHeight;
-        private System.Windows.Forms.CheckBox cbEnabled;
-        private System.Windows.Forms.CheckBox cbVisible;
-        private System.Windows.Forms.TextBox logBox;
     }
 }
 

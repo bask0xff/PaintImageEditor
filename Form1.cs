@@ -79,7 +79,7 @@ namespace PaintImageEditor
         //для лога
         private void UpdateLogBox(int x, int y)
         {
-            logBox.Text = String.Format("{0},{1}", x, y);
+            //logBox.Text = String.Format("{0},{1}", x, y);
         }
 
         public Form1()
@@ -95,16 +95,8 @@ namespace PaintImageEditor
             BasePictures = new List<ChartPicture>();
 
             string filename = String.Format("{0}", Application.ExecutablePath);
-            /*
-            ChartPicture FormulaA = new ChartPicture(50, 50) { Formula = "y=x^2", Image = imageList1.Images[0] };
-            BasePictures.Add(FormulaA);
+            
 
-            ChartPicture FormulaB = new ChartPicture(50, 50) { Formula = "SIN(x)", Image = imageList1.Images[1] };
-            BasePictures.Add(FormulaB);
-
-            ChartPicture FormulaC = new ChartPicture(50, 50) { Formula = "sqrt(x)", Image = imageList1.Images[2] };
-            BasePictures.Add(FormulaC);
-            */
             listViewBaseComponents.LargeImageList = imageList1;
 
             ListViewItem item = new ListViewItem("formula A", 0);
@@ -268,20 +260,11 @@ namespace PaintImageEditor
             valueY.Value = chartPicture.Y;
             valueWidth.Value = chartPicture.Width;
             valueHeight.Value = chartPicture.Height;
-            formulaBox.Text = chartPicture.Formula;
-            cbEnabled.Checked = chartPicture.Enabled;
-            cbVisible.Checked = chartPicture.Visible;
 
             if (chartPicture.Image == null && !String.IsNullOrEmpty(chartPicture.ImagePath))
                 chartPicture.Image = Image.FromFile(chartPicture.ImagePath);
 
             pictureBoxPreview.Image = chartPicture.Image;
-        }
-
-        private void formulaBox_TextChanged(object sender, EventArgs e)
-        {
-            if (selectedPicture != null)
-                selectedPicture.Formula = formulaBox.Text;
         }
 
         private void Form1_Click(object sender, EventArgs e)
@@ -290,7 +273,6 @@ namespace PaintImageEditor
 
             valueX.Value = 0;
             valueY.Value = 0;
-            formulaBox.Text = "";
         }
 
         private void panelWorkArea_DragDrop(object sender, DragEventArgs e)
@@ -566,17 +548,6 @@ namespace PaintImageEditor
             DrawSelectionRegion();
         }
 
-        private void cbEnabled_Click_1(object sender, EventArgs e)
-        {
-            if (selectedPicture != null)
-                selectedPicture.Enabled = cbEnabled.Checked;
-        }
-
-        private void cbVisible_Click(object sender, EventArgs e)
-        {
-            if (selectedPicture != null)
-                selectedPicture.Visible = cbVisible.Checked;
-        }
 
     }
 }
