@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
@@ -18,6 +19,8 @@ namespace PaintImageEditor
     {
         List<ChartPicture> BasePictures = new List<ChartPicture>();
         List<ChartPicture> chartPictures = new List<ChartPicture>();
+
+        private string inputImageFilename;
 
         private bool selected = false;
         private bool moving = false;
@@ -516,8 +519,8 @@ namespace PaintImageEditor
                 {
                     if (openFileDialog1.ShowDialog() == DialogResult.OK)
                     {
-
-                        pictureBoxPreview.Image = Image.FromFile(openFileDialog1.FileName);
+                        inputImageFilename = openFileDialog1.FileName;
+                        pictureBoxPreview.Image = Image.FromFile(inputImageFilename);
                         selectedPicture.Image = pictureBoxPreview.Image;
                         selectedPicture.SizeMode = PictureBoxSizeMode.StretchImage;
                         selectedPicture.ImagePath = Path.GetFileName(openFileDialog1.FileName);
@@ -528,6 +531,35 @@ namespace PaintImageEditor
                 {
                     MessageBox.Show(ex.Message, "Ошибка при загрузке изображения", MessageBoxButtons.OK,
                         MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void toolStripLabel5_Click(object sender, EventArgs e)
+        {
+            string inputFile = inputImageFilename;
+            const string outputPrefix = "median_";
+
+            int[] radii = { 1, 2, 3, 5, 10, 15, 20 };
+
+            foreach (int radius in radii)
+            {
+                Console.WriteLine($"Processing {2 * radius + 1}×{2 * radius + 1}...");
+
+                using (var bmp = new Bitmap(inputFile))
+                {
+                    Stopwatch sw = Stopwatch.StartNew();
+
+                    //FastMedianFilter.ApplyMedianFilterConstantTime(bmp, radius);
+                    FastMedianFilterNaiveOptimized.ApplyMedianFilter(bmp, radius);
+
+                    sw.Stop();
+
+                    string outputFile = $"{outputPrefix}r{radius}_{2 * radius + 1}x{2 * radius + 1}.jpg";
+
+                    bmp.Save(outputFile, System.Drawing.Imaging.ImageFormat.Jpeg);
+
+                    Console.WriteLine($"Complete for {sw.ElapsedMilliseconds,5} ms → {outputFile}");
                 }
             }
         }
