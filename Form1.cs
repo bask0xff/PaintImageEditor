@@ -540,7 +540,7 @@ namespace PaintImageEditor
             string inputFile = inputImageFilename;
             const string outputPrefix = "median_";
 
-            int[] radii = { 1, 2, 3, 5, 10, 15, 20 };
+            int[] radii = { 1, 2, 3, 5 };
 
             foreach (int radius in radii)
             {
