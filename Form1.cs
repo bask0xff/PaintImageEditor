@@ -920,12 +920,7 @@ namespace PaintImageEditor
 
             const string outputPrefix = "median_";
 
-            int[] radii =
-            {
-                1,
-                2,
-                3
-            };
+            int[] radii = { 1, 2, 3, 5 };
 
             try
             {
