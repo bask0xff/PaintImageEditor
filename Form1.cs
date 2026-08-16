@@ -9,6 +9,7 @@ using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.VisualStyles;
 using Newtonsoft.Json;
@@ -98,7 +99,7 @@ namespace PaintImageEditor
             BasePictures = new List<ChartPicture>();
 
             string filename = String.Format("{0}", Application.ExecutablePath);
-            
+
 
             listViewBaseComponents.LargeImageList = imageList1;
 
@@ -535,51 +536,139 @@ namespace PaintImageEditor
             }
         }
 
-        private void toolStripLabel5_Click(object sender, EventArgs e)
+        private async void toolStripLabel5_Click(object sender, EventArgs e)
         {
+            if (selectedPicture == null)
+            {
+                MessageBox.Show("Сначала выберите ChartPicture");
+                return;
+            }
+
+            if (string.IsNullOrEmpty(inputImageFilename))
+            {
+                MessageBox.Show("Не выбран исходный файл");
+                return;
+            }
+
+            // Отключаем кнопку / элементы управления на время работы
+            // (очень желательно)
+            this.Enabled = false;               // или только конкретные кнопки
+            selectedPicture.Enabled = false;
+
             string inputFile = inputImageFilename;
             const string outputPrefix = "median_";
-
             int[] radii = { 1, 2, 3, 5 };
 
-            foreach (int radius in radii)
+            try
             {
-                Console.WriteLine($"Processing {2 * radius + 1}×{2 * radius + 1}...");
+                // Загружаем оригинал один раз
+                using (var original = new Bitmap(inputFile))
 
-                using (var bmp = new Bitmap(inputFile))
-                {
-                    Stopwatch sw = Stopwatch.StartNew();
+                    foreach (int radius in radii)
+                    {
+                        // Сообщаем пользователю, что сейчас происходит
+                        Console.WriteLine($"Начало обработки r = {radius} ({2 * radius + 1}×{2 * radius + 1})");
 
-                    //FastMedianFilter.ApplyMedianFilterConstantTime(bmp, radius);
-                    FastMedianFilterNaiveOptimized.ApplyMedianFilter(bmp, radius);
+                        // Очень важно: работаем с копией
+                        using (var bmp = (Bitmap)original.Clone())
+                        {
+                            Stopwatch sw = Stopwatch.StartNew();
 
-                    sw.Stop();
+                            // Здесь выбираете нужную реализацию
+                            // FastMedianFilter.ApplyMedianFilterConstantTime(bmp, radius);
+                            FastMedianFilterNaiveOptimized.ApplyMedianFilter(bmp, radius);
 
-                    string outputFile = $"{outputPrefix}r{radius}_{2 * radius + 1}x{2 * radius + 1}.jpg";
+                            sw.Stop();
 
-                    bmp.Save(outputFile, System.Drawing.Imaging.ImageFormat.Jpeg);
+                            //string outputFile = $"{outputPrefix}r{radius}_{2 * radius + 1}x{2 * radius + 1}.jpg";
+                            //bmp.Save(outputFile, System.Drawing.Imaging.ImageFormat.Jpeg);
 
-                    Console.WriteLine($"Complete for {sw.ElapsedMilliseconds,5} ms → {outputFile}");
-                }
+                            //Console.WriteLine($"Готово за {sw.ElapsedMilliseconds,5} мс → {outputFile}");
+
+                            // Самое важное — показываем результат в selectedPicture
+                            await ShowResultInPictureAsync(bmp, radius, sw.ElapsedMilliseconds);
+                        }
+                    }
+
+                Console.WriteLine("Все радиусы обработаны");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка обработки:\n{ex.Message}");
+            }
+            finally
+            {
+                this.Enabled = true;
+                if (selectedPicture != null)
+                    selectedPicture.Enabled = true;
             }
         }
 
-        private void valueHeight_ValueChanged(object sender, EventArgs e)
+        private async Task ShowResultInPictureAsync(Bitmap processed, int radius, long milliseconds)
         {
-            EraseOldSelection();
-            if (selectedPicture != null)
-                selectedPicture.Height = (int)valueHeight.Value;
-            DrawSelectionRegion();
+            if (selectedPicture == null || selectedPicture.IsDisposed)
+                return;
+
+            // Копируем изображение (очень важно — оригинал может быть освобождён)
+            Bitmap copyForUI;
+            try
+            {
+                copyForUI = (Bitmap)processed.Clone();
+            }
+            catch
+            {
+                return; // если клонирование не удалось — пропускаем
+            }
+
+            // Переключаемся на UI-поток
+            if (selectedPicture.InvokeRequired)
+            {
+                await Task.Run(() =>
+                {
+                    // Можно использовать BeginInvoke + awaitable-обёртку, но проще так:
+                    selectedPicture.Invoke(new Action(() =>
+                    {
+                        UpdatePictureSafely(copyForUI, radius, milliseconds);
+                    }));
+                });
+            }
+            else
+            {
+                UpdatePictureSafely(copyForUI, radius, milliseconds);
+            }
         }
 
-        private void valueWidth_ValueChanged(object sender, EventArgs e)
+        private void UpdatePictureSafely(Bitmap img, int radius, long ms)
         {
-            EraseOldSelection();
-            if (selectedPicture != null)
-                selectedPicture.Width = (int)valueWidth.Value;
-            DrawSelectionRegion();
+            if (selectedPicture == null || selectedPicture.IsDisposed)
+            {
+                img.Dispose();
+                return;
+            }
+
+            try
+            {
+                // Если было старое изображение — освобождаем
+                if (selectedPicture.Image != null)
+                {
+                    var old = selectedPicture.Image;
+                    selectedPicture.Image = null;
+                    old.Dispose();
+                }
+
+                selectedPicture.Image = img;           // передаём владение
+                selectedPicture.Update();              // или Invalidate() + Refresh()
+
+                // Можно добавить визуальную подсказку
+                // selectedPicture.Text = $"r={radius}, {ms} ms";  // если добавите Label или свойство
+                selectedPicture.Refresh();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка отображения: {ex.Message}");
+                img.Dispose();
+            }
         }
-
-
     }
 }
+

@@ -114,7 +114,7 @@
             0,
             0,
             0});
-            this.valueWidth.ValueChanged += new System.EventHandler(this.valueWidth_ValueChanged);
+            //this.valueWidth.ValueChanged += new System.EventHandler(this.valueWidth_ValueChanged);
             // 
             // label5
             // 
@@ -141,7 +141,7 @@
             0,
             0,
             0});
-            this.valueHeight.ValueChanged += new System.EventHandler(this.valueHeight_ValueChanged);
+            //this.valueHeight.ValueChanged += new System.EventHandler(this.valueHeight_ValueChanged);
             // 
             // pictureBoxPreview
             // 
